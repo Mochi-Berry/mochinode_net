@@ -14,8 +14,26 @@
  */
 #include "mbjs_runtime.h"
 
+#ifdef _WIN32
 #include <winsock2.h>
 #include <ws2tcpip.h>
+#else
+#include <sys/socket.h>
+#include <netinet/in.h>
+#include <arpa/inet.h>
+#include <unistd.h>
+#include <fcntl.h>
+#include <stdint.h>
+#define SOCKET int
+#define INVALID_SOCKET (-1)
+#define SOCKET_ERROR (-1)
+typedef uint16_t u_short;
+#define closesocket(s) close(s)
+#define ioctlsocket(s, cmd, arg) fcntl((s), F_SETFL, O_NONBLOCK)
+#define WSAStartup(a, b) 0
+#define WSADATA void *
+#define MAKEWORD(a, b) 0
+#endif
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
